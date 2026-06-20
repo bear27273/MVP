@@ -1,0 +1,32 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="card" style="text-align: center;">
+    <h2 style="margin-bottom: 12px;">🎮 Угадай число!</h2>
+    <p style="color: #888; margin-bottom: 16px;">
+        Угадай число от 1 до 100 и получи <span class="premium-badge">⭐ PREMIUM БЕЙДЖ</span>
+    </p>
+    <form method="POST">
+        {% csrf_token %}
+        <div style="display: flex; gap: 12px; justify-content: center;">
+            <input type="number" name="number" min="1" max="100" style="width: 200px;" required>
+            <button type="submit" class="btn btn-primary">Проверить</button>
+        </div>
+    </form>
+</div>
+
+{% if attempts %}
+<div class="card">
+    <h4 style="margin-bottom: 12px;">📋 История попыток</h4>
+    {% for attempt in attempts %}
+        <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05);">
+            <span>{{ attempt.created_at|date:"H:i" }}</span>
+            <span>{{ attempt.guessed_number }}</span>
+            <span style="color: {% if attempt.is_correct %}#00b894{% else %}#ff416c{% endif %};">
+                {% if attempt.is_correct %}✅ Верно!{% else %}❌ Нет{% endif %}
+            </span>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

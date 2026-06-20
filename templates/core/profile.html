@@ -1,0 +1,65 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="card" style="text-align: center;">
+    <img src="{{ target_profile.avatar.url }}" class="avatar" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid #00f2fe;">
+    <h2 style="margin: 12px 0 4px;">{{ target_user.username }}</h2>
+    {% if target_profile.is_verified %}
+        <span class="verified-badge">✓ Верифицирован</span>
+    {% endif %}
+    {% if target_profile.premium_badge %}
+        <span class="premium-badge">⭐ PREMIUM</span>
+    {% endif %}
+    {% if target_profile.is_admin %}
+        <span class="verified-badge" style="background: linear-gradient(135deg, #ff416c, #ff4b2b); color: white;">👑 Админ</span>
+    {% endif %}
+    
+    <p style="color: #888; margin: 8px 0;">⭐ Карма: {{ target_profile.karma }}</p>
+    
+    {% if target_profile.age %}
+        <p style="color: #888;">🎂 Возраст: {{ target_profile.age }}</p>
+    {% endif %}
+    
+    {% if target_profile.interests %}
+        <p style="color: #888;">🏷️ Интересы: {{ target_profile.interests }}</p>
+    {% endif %}
+    
+    {% if target_profile.bio %}
+        <p style="margin: 12px 0; color: #aaa;">{{ target_profile.bio }}</p>
+    {% endif %}
+    
+    <p style="color: #666; font-size: 14px;">👥 Друзей: {{ target_profile.friends.count }}</p>
+    <p style="color: #666; font-size: 14px;">📅 Зарегистрирован: {{ target_profile.created_at|date:"d.m.Y" }}</p>
+    
+    <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 16px;">
+        {% if user == target_user %}
+            <a href="/edit_profile/" class="btn btn-primary">✏️ Редактировать профиль</a>
+        {% elif user != target_user %}
+            {% if is_friend %}
+                <a href="/remove_friend/{{ target_user.id }}/" class="btn btn-danger">❌ Удалить из друзей</a>
+            {% else %}
+                <a href="/add_friend/{{ target_user.id }}/" class="btn btn-primary">➕ Добавить в друзья</a>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+
+<h3 style="margin: 20px 0 12px;">📝 Посты {{ target_user.username }}</h3>
+{% for post in posts %}
+<div class="card">
+    <p>{{ post.content|linebreaks }}</p>
+    {% if post.image %}
+        <img src="{{ post.image.url }}" style="max-width:100%; border-radius:12px; margin: 8px 0;">
+    {% endif %}
+    <div style="display: flex; gap: 16px; margin-top: 8px; color: #666; font-size: 14px;">
+        <span>❤️ {{ post.total_likes }}</span>
+        <span>💬 {{ post.total_comments }}</span>
+        <span>{{ post.created_at|date:"d.m.Y H:i" }}</span>
+    </div>
+</div>
+{% empty %}
+<div class="card" style="text-align: center; color: #666;">
+    Нет постов
+</div>
+{% endfor %}
+{% endblock %}

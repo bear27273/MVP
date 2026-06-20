@@ -1,0 +1,23 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="card" style="max-width: 400px; margin: 40px auto;">
+    <h2 style="text-align: center; margin-bottom: 24px;">📝 Регистрация</h2>
+    <form method="POST">
+        {% csrf_token %}
+        {% for field in form %}
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; margin-bottom: 6px; color: #888;">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <div style="color: #ff416c; font-size: 12px; margin-top: 4px;">{{ field.errors }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary" style="width:100%;">Создать аккаунт</button>
+    </form>
+    <p style="text-align: center; margin-top: 16px; color: #666;">
+        Уже есть аккаунт? <a href="/login/" style="color: #00f2fe;">Войди</a>
+    </p>
+</div>
+{% endblock %}

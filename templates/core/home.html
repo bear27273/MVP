@@ -1,0 +1,102 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h3 style="margin-bottom: 16px;">📝 Что у тебя нового?</h3>
+    <form method="POST" action="/create_post/" enctype="multipart/form-data">
+        {% csrf_token %}
+        <textarea name="content" placeholder="Расскажи миру..."></textarea>
+        <div style="margin: 12px 0; display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+            <label for="image-upload">📷 Выберите изображение</label>
+            <input type="file" id="image-upload" name="image" accept="image/*" onchange="updateFileName('image-upload', 'image-file-name')">
+            <span class="file-name" id="image-file-name">Файл не выбран</span>
+            
+            <label for="video-upload">🎬 Выберите видео</label>
+            <input type="file" id="video-upload" name="video" accept="video/*" onchange="updateFileName('video-upload', 'video-file-name')">
+            <span class="file-name" id="video-file-name">Файл не выбран</span>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">🚀 Опубликовать</button>
+    </form>
+</div>
+
+<script>
+    function updateFileName(inputId, spanId) {
+        const input = document.getElementById(inputId);
+        const span = document.getElementById(spanId);
+        if (input.files.length > 0) {
+            span.textContent = input.files[0].name;
+            span.style.color = '#00f2fe';
+        } else {
+            span.textContent = 'Файл не выбран';
+            span.style.color = '#888';
+        }
+    }
+</script>
+
+{% for post in posts %}
+<div class="card">
+    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+        <img src="{{ post.author.profile.avatar.url }}" class="avatar" alt="">
+        <div>
+            <strong>{{ post.author.username }}</strong>
+            {% if post.author.profile.is_verified %}
+                <span class="verified-badge">✓ Верифицирован</span>
+            {% endif %}
+            {% if post.author.profile.premium_badge %}
+                <span class="premium-badge">⭐ PREMIUM</span>
+            {% endif %}
+            <br>
+            <small style="color: #666;">{{ post.created_at|date:"d.m.Y H:i" }}</small>
+            <span style="color: #666; margin-left: 12px;">❤️ {{ post.total_likes }} | 💬 {{ post.total_comments }}</span>
+        </div>
+    </div>
+    
+    <p>{{ post.content|linebreaks }}</p>
+    
+    {% if post.image %}
+        <img src="{{ post.image.url }}" style="max-width:100%; border-radius:12px; margin: 12px 0;">
+    {% endif %}
+    
+    {% if post.video %}
+        <video controls style="max-width:100%; border-radius:12px; margin: 12px 0;">
+            <source src="{{ post.video.url }}">
+        </video>
+    {% endif %}
+    
+    <div style="display: flex; gap: 16px; margin-top: 12px; flex-wrap: wrap;">
+        <a href="/create_post/like/{{ post.id }}/" class="btn" style="background: rgba(255,65,108,0.1);">
+            ❤️ {{ post.total_likes }}
+        </a>
+        <span class="btn" style="background: rgba(79,172,254,0.1);">
+            💬 {{ post.total_comments }}
+        </span>
+        {% if post.author == user or user.profile.is_admin %}
+            <a href="/create_post/delete/{{ post.id }}/" class="btn btn-danger">🗑️ Удалить</a>
+        {% endif %}
+    </div>
+    
+    <div style="margin-top: 16px;">
+        {% for comment in post.comments.all|slice:":5" %}
+            <div style="background: rgba(255,255,255,0.03); border-radius: 8px; padding: 8px 12px; margin-bottom: 6px;">
+                <strong>{{ comment.author.username }}</strong>
+                <span style="color: #888; font-size: 12px;">{{ comment.created_at|date:"H:i" }}</span>
+                <p style="margin: 4px 0 0;">{{ comment.content }}</p>
+            </div>
+        {% empty %}
+            <p style="color: #666; font-size: 14px;">Нет комментариев</p>
+        {% endfor %}
+        
+        <form method="POST" action="/create_post/comment/{{ post.id }}/" style="display: flex; gap: 8px; margin-top: 8px;">
+            {% csrf_token %}
+            <input type="text" name="content" placeholder="Написать комментарий..." style="flex:1;">
+            <button type="submit" class="btn btn-primary">💬</button>
+        </form>
+    </div>
+</div>
+{% empty %}
+<div class="card" style="text-align: center; padding: 40px;">
+    <p style="font-size: 18px; color: #666;">😐 Здесь пока пусто...</p>
+    <p>Добавь друзей или опубликуй первый пост!</p>
+</div>
+{% endfor %}
+{% endblock %}

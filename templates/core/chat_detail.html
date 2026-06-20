@@ -1,0 +1,29 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h3 style="margin-bottom: 16px;">
+        💬 Чат с <a href="/profile/{{ other_user.username }}/" style="color: #00f2fe; text-decoration: none;">{{ other_user.username }}</a>
+    </h3>
+    <div style="max-height: 400px; overflow-y: auto; margin-bottom: 16px; padding-right: 8px;">
+        {% for msg in messages %}
+            <div style="margin: 8px 0; text-align: {% if msg.sender == user %}right{% else %}left{% endif %};">
+                <div style="display: inline-block; padding: 10px 16px; border-radius: 12px; background: {% if msg.sender == user %}rgba(0,242,254,0.15){% else %}rgba(255,255,255,0.05){% endif %}; max-width: 70%;">
+                    <span style="font-size: 14px;">{{ msg.content }}</span>
+                    <br>
+                    <small style="color: #666; font-size: 11px;">{{ msg.created_at|date:"H:i" }}</small>
+                </div>
+            </div>
+        {% empty %}
+            <p style="color: #666; text-align: center;">Нет сообщений</p>
+        {% endfor %}
+    </div>
+    <form method="POST">
+        {% csrf_token %}
+        <div style="display: flex; gap: 12px;">
+            <input type="text" name="content" placeholder="Введите сообщение..." required>
+            <button type="submit" class="btn btn-primary">📤</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

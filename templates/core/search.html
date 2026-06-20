@@ -1,0 +1,53 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h3 style="margin-bottom: 16px;">🔍 Поиск</h3>
+    <form method="GET">
+        <div style="display: flex; gap: 12px;">
+            <input type="text" name="q" placeholder="Поиск по имени или #хэштегу" value="{{ query }}">
+            <button type="submit" class="btn btn-primary">🔍</button>
+        </div>
+    </form>
+</div>
+
+{% if query %}
+    {% if users %}
+        <h3 style="margin: 20px 0 12px;">👥 Пользователи</h3>
+        {% for user in users %}
+            <div class="card" style="display: flex; align-items: center; gap: 12px;">
+                <img src="{{ user.profile.avatar.url }}" class="avatar" alt="">
+                <div>
+                    <a href="/profile/{{ user.username }}/" style="color: #e0e0e0; text-decoration: none; font-weight: 600;">
+                        {{ user.username }}
+                    </a>
+                    {% if user.profile.is_verified %}
+                        <span class="verified-badge">✓</span>
+                    {% endif %}
+                    <br>
+                    <span style="color: #666; font-size: 14px;">⭐ Карма: {{ user.profile.karma }}</span>
+                </div>
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    {% if posts %}
+        <h3 style="margin: 20px 0 12px;">📝 Посты по #{{ query }}</h3>
+        {% for post in posts %}
+            <div class="card">
+                <p>{{ post.content|linebreaks }}</p>
+                <div style="color: #666; font-size: 14px;">
+                    Автор: <a href="/profile/{{ post.author.username }}/" style="color: #00f2fe;">{{ post.author.username }}</a>
+                    | {{ post.created_at|date:"d.m.Y H:i" }}
+                </div>
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    {% if not users and not posts %}
+        <div class="card" style="text-align: center; color: #666;">
+            Ничего не найдено по запросу "{{ query }}"
+        </div>
+    {% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <h2 style="text-align: center; margin-bottom: 24px;">✏️ Редактирование профиля</h2>
+    
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <div style="text-align: center; margin-bottom: 24px;">
+            <div style="position: relative; display: inline-block;">
+                <img src="{{ user.profile.avatar.url }}" class="avatar" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid #00f2fe;">
+                <label for="avatar-upload" style="position: absolute; bottom: 0; right: 0; background: linear-gradient(135deg, #00f2fe, #4facfe); color: #0a0a0f; padding: 8px 12px; border-radius: 50%; cursor: pointer; font-size: 20px; box-shadow: 0 4px 20px rgba(0, 242, 254, 0.3);">
+                    📷
+                </label>
+                <input type="file" id="avatar-upload" name="avatar" accept="image/*" style="display: none;" onchange="updateAvatarName()">
+            </div>
+            <div style="margin-top: 8px;">
+                <span id="avatar-file-name" style="color: #888; font-size: 14px;">{{ user.profile.avatar.url|cut:'avatars/' }}</span>
+            </div>
+        </div>
+        
+        <div style="margin-bottom: 16px;">
+            <label style="display: block; margin-bottom: 6px; color: #888;">👤 Имя пользователя</label>
+            <input type="text" value="{{ user.username }}" disabled style="background: rgba(255,255,255,0.03); cursor: not-allowed;">
+        </div>
+        
+        <div style="margin-bottom: 16px;">
+            <label style="display: block; margin-bottom: 6px; color: #888;">🎂 Возраст</label>
+            <input type="number" name="age" value="{{ user.profile.age|default:'' }}" min="1" max="150" placeholder="Ваш возраст">
+        </div>
+        
+        <div style="margin-bottom: 16px;">
+            <label style="display: block; margin-bottom: 6px; color: #888;">🏷️ Интересы</label>
+            <input type="text" name="interests" value="{{ user.profile.interests|default:'' }}" placeholder="Например: Python, Музыка, Спорт">
+        </div>
+        
+        <div style="margin-bottom: 24px;">
+            <label style="display: block; margin-bottom: 6px; color: #888;">📝 О себе</label>
+            <textarea name="bio" rows="4" placeholder="Расскажи о себе...">{{ user.profile.bio|default:'' }}</textarea>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; padding: 16px; background: rgba(255,255,255,0.03); border-radius: 12px;">
+            <div style="text-align: center;">
+                <span style="color: #666; font-size: 12px;">⭐ Карма</span>
+                <p style="color: #00f2fe; font-size: 24px; font-weight: 700; margin: 4px 0;">{{ user.profile.karma }}</p>
+            </div>
+            <div style="text-align: center;">
+                <span style="color: #666; font-size: 12px;">👥 Друзей</span>
+                <p style="color: #4facfe; font-size: 24px; font-weight: 700; margin: 4px 0;">{{ user.profile.friends.count }}</p>
+            </div>
+        </div>
+        
+        <div style="display: flex; gap: 12px;">
+            <button type="submit" class="btn btn-primary" style="flex:1;">💾 Сохранить</button>
+            <a href="/profile/{{ user.username }}/" class="btn" style="flex:0.5; background: rgba(255,255,255,0.06); text-decoration: none; text-align: center;">↩️ Назад</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    function updateAvatarName() {
+        const input = document.getElementById('avatar-upload');
+        const span = document.getElementById('avatar-file-name');
+        if (input.files.length > 0) {
+            span.textContent = input.files[0].name;
+            span.style.color = '#00f2fe';
+        }
+    }
+</script>
+{% endblock %}

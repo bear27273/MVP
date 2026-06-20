@@ -1,0 +1,22 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="card" style="max-width: 400px; margin: 40px auto;">
+    <h2 style="text-align: center; margin-bottom: 24px;">🔑 Вход</h2>
+    <form method="POST">
+        {% csrf_token %}
+        <div style="margin-bottom: 16px;">
+            <label style="display: block; margin-bottom: 6px; color: #888;">Имя пользователя</label>
+            <input type="text" name="username" required>
+        </div>
+        <div style="margin-bottom: 16px;">
+            <label style="display: block; margin-bottom: 6px; color: #888;">Пароль</label>
+            <input type="password" name="password" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Войти</button>
+    </form>
+    <p style="text-align: center; margin-top: 16px; color: #666;">
+        Нет аккаунта? <a href="/register/" style="color: #00f2fe;">Зарегистрируйся</a>
+    </p>
+</div>
+{% endblock %}
